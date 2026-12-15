@@ -1,6 +1,6 @@
 # Projet CESI — Vélib' Real-Time Analytics
 
-Socle technique Docker pour le projet fil rouge. Ce dépôt fournit uniquement les services nécessaires au démarrage de l'environnement et un petit script de vérification/consultation des deux API Vélib'. **Le pipeline de données reste à concevoir et à développer par les apprenants.**
+Socle technique Docker pour le projet fil rouge. Ce dépôt fournit les services nécessaires au démarrage de l'environnement, un script de consultation des API Vélib' et un producteur Kafka pour le flux de disponibilité. **Le pipeline de traitement reste à concevoir et à développer par les apprenants.**
 
 ## Technologies démarrées
 
@@ -86,18 +86,35 @@ Informations descriptives des stations :
 
 https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole/station_information.json
 
-## 3. Travail à réaliser par les apprenants
+## 3. Producteur Kafka
+
+Le script `scripts/velib_producer.py` interroge périodiquement le flux de
+disponibilité et publie un message JSON par station dans le topic Kafka
+`velib-stations`. Chaque message contient les champs de l'API et `collected_at`,
+un horodatage UTC commun à l'instantané. La clé Kafka est le `station_id`.
+
+Après avoir démarré les services et installé les dépendances Python :
+
+```bash
+python scripts/velib_producer.py
+```
+
+La collecte a lieu toutes les 60 secondes. L'intervalle, le topic et l'adresse
+Kafka peuvent être configurés avec `POLL_INTERVAL_SECONDS`, `KAFKA_TOPIC` et
+`KAFKA_BOOTSTRAP_SERVERS`, ou via `--interval`, `--topic` et
+`--bootstrap-servers`. Les erreurs HTTP, réseau et JSON sont journalisées et
+n'empêchent pas les tentatives suivantes. Arrêt avec `Ctrl+C`.
+
+## 4. Travail à réaliser par les apprenants
 
 À partir de ce socle, les apprenants doivent notamment concevoir et réaliser :
 
-1. Le producteur Python et la collecte périodique.
-2. La création et l'utilisation du topic Kafka `velib-stations`.
-3. La consommation et les traitements avec Spark Structured Streaming.
-4. Les transformations, agrégations et checkpoints.
-5. La persistance des données ou indicateurs dans MongoDB.
-6. La restitution des résultats et la documentation du projet.
+1. La consommation et les traitements avec Spark Structured Streaming.
+2. Les transformations, agrégations et checkpoints.
+3. La persistance des données ou indicateurs dans MongoDB.
+4. La restitution des résultats et la documentation du projet.
 
-Aucun code de pipeline, topic précréé, job Spark ou schéma MongoDB n'est fourni volontairement.
+Aucun job Spark ou schéma MongoDB n'est fourni volontairement.
 
 ## Remarques
 
